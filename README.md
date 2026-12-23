@@ -46,8 +46,19 @@ GitHub Actions can package the extension for you.
 
 - The workflow creates a distributable `.zip` from the repository contents.
 - The `assets/` directory is excluded from the packaged extension.
-- On pushes to `main`, the ZIP is available as a workflow artifact.
-- On tags like `v0.1.0`, the ZIP is also attached to the GitHub release.
+- On pushes to `main` that bump the version, the ZIP is uploaded as a workflow artifact and attached to a new GitHub release.
+
+## Updates
+
+- `background.js` checks the latest GitHub release on install, on browser startup, and every 6 hours.
+- Store installs (or installs with an `update_url`) are also asked to update themselves through the browser.
+- If a newer release exists, `update-banner.js` shows a dismissible banner on Numakers pages with a ZIP download link and a link to the release page.
+
+## Versioning and releases
+
+- Enable the commit hook once per clone: `git config core.hooksPath .githooks`
+- On every commit the hook shows the current version and asks for the next one: press Enter to keep it (work in progress), `p` / `m` / `M` for a patch / minor / major bump, or type `x.y.z`.
+- On pushes to `main`, CI builds a ZIP and publishes release `vX.Y.Z` only if that version has no tag yet. Work-in-progress commits build nothing.
 
 ## Recommended distribution
 

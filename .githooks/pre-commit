@@ -1,0 +1,47 @@
+#!/bin/sh
+# Asks for the next extension version on every commit.
+#   Enter      -> keep the current version (work in progress; CI builds nothing)
+#   p / m / M  -> bump patch / minor / major
+#   x.y.z      -> use that exact version
+# Enable once per clone with:  git config core.hooksPath .githooks
+
+MANIFEST="manifest.json"
+
+# No terminal (GUI clients, scripts) or the version was already edited by hand: do nothing.
+[ -e /dev/tty ] || exit 0
+( exec < /dev/tty ) 2>/dev/null || exit 0
+git diff --cached -U0 -- "$MANIFEST" | grep -q '^+  "version"' && exit 0
+
+current=$(sed -n 's/^  "version": "\([0-9.]*\)".*/\1/p' "$MANIFEST")
+[ -n "$current" ] || exit 0
+
+major=$(echo "$current" | cut -d. -f1)
+minor=$(echo "$current" | cut -d. -f2)
+patch=$(echo "$current" | cut -d. -f3)
+next_patch="$major.$minor.$((patch + 1))"
+next_minor="$major.$((minor + 1)).0"
+next_major="$((major + 1)).0.0"
+
+exec < /dev/tty
+echo "Current extension version: $current"
+printf "New version? [Enter = WIP, p = %s, m = %s, M = %s, or x.y.z]: " "$next_patch" "$next_minor" "$next_major"
+read -r answer
+
+case "$answer" in
+  "") echo "Keeping $current (work in progress, no release will be built)."; exit 0 ;;
+  p) new="$next_patch" ;;
+  m) new="$next_minor" ;;
+  M) new="$next_major" ;;
+  *)
+    if echo "$answer" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+      new="$answer"
+    else
+      echo "Not a valid version: $answer" >&2
+      exit 1
+    fi
+    ;;
+esac
+
+sed -i "s/^  \"version\": \"$current\"/  \"version\": \"$new\"/" "$MANIFEST"
+git add "$MANIFEST"
+echo "Version bumped: $current -> $new (GitHub will build and release v$new)."

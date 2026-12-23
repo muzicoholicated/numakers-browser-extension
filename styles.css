@@ -85,3 +85,31 @@
 .numakers-cart-gst-shipping {
   color: var(--numakers-gst-text);
 }
+
+.numakers-update-banner {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: auto;
+  z-index: 2147483647;
+  margin: 0;
+  border-radius: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  text-align: center;
+  color: var(--numakers-gst-text);
+
+  a, button {
+    color: var(--numakers-gst-accent);
+    font-weight: bold;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+}
